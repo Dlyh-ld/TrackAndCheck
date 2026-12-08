@@ -1,0 +1,19 @@
+# Keil 编译输出（不提交）
+MDK-ARM/Track/
+MDK-ARM/DebugConfig/
+MDK-ARM/RTE/
+MDK-ARM/*.uvoptx
+MDK-ARM/*.uvguix*
+MDK-ARM/*.scvd
+
+# 编译中间/产物文件（不提交，防止漏网）
+MDK-ARM/*.o
+MDK-ARM/*.d
+MDK-ARM/*.crf
+MDK-ARM/*.axf
+MDK-ARM/*.hex
+MDK-ARM/*.map
+MDK-ARM/*.htm
+MDK-ARM/*.lnp
+MDK-ARM/*.dep
+MDK-ARM/*.sct

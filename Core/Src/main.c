@@ -22,6 +22,9 @@
 /* Private includes ----------------------------------------------------------*/
 /* USER CODE BEGIN Includes */
 #include "oled.h"
+#include "Motor.h"
+#include "Encoder.h"
+#include <string.h>
 /* USER CODE END Includes */
 
 /* Private typedef -----------------------------------------------------------*/
@@ -63,7 +66,16 @@ static void MX_USART1_UART_Init(void);
 
 /* Private user code ---------------------------------------------------------*/
 /* USER CODE BEGIN 0 */
-
+static void ShowInt(uint8_t x, uint8_t y, int32_t v)
+{
+    char b[12]; uint8_t n = 0, i, a, c; char t; uint32_t u;
+    if (v < 0) { b[n++] = '-'; u = (uint32_t)(-v); } else { u = (uint32_t)v; }
+    i = n;
+    do { b[n++] = (char)('0' + u % 10U); u /= 10U; } while ((u != 0U) && (n < 11U));
+    for (a = i, c = n - 1; a < c; a++, c--) { t = b[a]; b[a] = b[c]; b[c] = t; }
+    b[n] = '\0';
+    OLED_ShowString(x, y, b, 16, OLED_MODE_NORMAL);
+}
 /* USER CODE END 0 */
 
 /**
@@ -101,17 +113,46 @@ int main(void)
   MX_USART1_UART_Init();
   /* USER CODE BEGIN 2 */
   OLED_Init();
-  OLED_ShowString(0, 0, "Track OLED", 16, OLED_MODE_NORMAL);
-  OLED_ShowString(0, 16, "SCL PB10", 16, OLED_MODE_NORMAL);
-  OLED_ShowString(0, 32, "SDA PB11", 16, OLED_MODE_NORMAL);
-  OLED_ShowString(0, 48, "READY", 16, OLED_MODE_NORMAL);
-  OLED_Refresh();
+  Motor_Init();
+  Encoder_Init();
   /* USER CODE END 2 */
 
   /* Infinite loop */
   /* USER CODE BEGIN WHILE */
+   const char *tag[4] = { "2s", "4s", "6s", "7s" };
+  uint16_t    ms[4]  = { 2000, 4000, 6000, 7000 };
+  int32_t     base   = Encoder_GetTotal();      /* 起点计数 */
+  uint32_t    t0     = HAL_GetTick();
+  uint8_t     n;
+
+  Motor_Forward();
+  __HAL_TIM_SET_COMPARE(&htim2, TIM_CHANNEL_1, 400);   /* 40% 占空比前进 */
+
+  memset(OLED_GRAM, 0, sizeof(OLED_GRAM));
+  OLED_Refresh();
+
   while (1)
   {
+      Encoder_Update();
+
+      if ((n < 4U) && (HAL_GetTick() - t0 >= ms[n]))
+      {
+          int32_t mm = (int32_t)((float)(Encoder_GetTotal() - base) * PI_F
+                                 * WHEEL_DIAMETER_MM / ENCODER_COUNTS_PER_REV);
+          uint8_t y  = (uint8_t)(n * 16U);
+
+          if (n == 3U)                                 /* 第 7 秒：停车 */
+          {
+              __HAL_TIM_SET_COMPARE(&htim2, TIM_CHANNEL_1, 0);
+              Motor_Stay();
+          }
+
+          OLED_ShowString(0, y, tag[n], 16, OLED_MODE_NORMAL);
+          ShowInt(24, y, mm);
+          OLED_ShowString(96, y, "mm", 16, OLED_MODE_NORMAL);
+          OLED_Refresh();
+          n++;
+      }
     /* USER CODE END WHILE */
 
     /* USER CODE BEGIN 3 */
