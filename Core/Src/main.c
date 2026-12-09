@@ -25,6 +25,7 @@
 #include "Motor.h"
 #include "Encoder.h"
 #include "receive.h"
+#include "ultrasonic.h"
 #include <string.h>
 /* USER CODE END Includes */
 
@@ -117,37 +118,47 @@ int main(void)
   Motor_Init();
   Encoder_Init();
   UartRx_Init();          /* 挂上串口接收中断 */
+  Ultrasonic_Init();      /* 启动 TIM4 两路输入捕获 */
   /* USER CODE END 2 */
 
   /* Infinite loop */
   /* USER CODE BEGIN WHILE */
-  uint8_t cmd;
-
-  memset(OLED_GRAM, 0, sizeof(OLED_GRAM));
-  OLED_ShowString(0,  0, "RX:0x--",         16, OLED_MODE_NORMAL);
-  OLED_ShowString(0, 16, "OK:",             16, OLED_MODE_NORMAL);
-  OLED_ShowString(0, 32, "ERR:",            16, OLED_MODE_NORMAL);
-  OLED_ShowString(0, 48, "AA AA DD CK FF",   8, OLED_MODE_NORMAL);
-  OLED_Refresh();
+  uint16_t d1, d2;
+  uint8_t  cmd;
+  uint8_t  has_rx = 0;
 
   while (1)
   {
-      if (UartRx_Poll(&cmd))                 /* 收到一帧合法数据才刷新 */
+      if (UartRx_Poll(&cmd)) has_rx = 1;               /* 串口照常接收 */
+
+      if (!Ultrasonic_MeasureCm(0, 30, &d1)) d1 = 0;   /* 超时显示 0 */
+      if (!Ultrasonic_MeasureCm(1, 30, &d2)) d2 = 0;
+
+      memset(OLED_GRAM, 0, sizeof(OLED_GRAM));
+
+      OLED_ShowString(0,    0, "D1:", 16, OLED_MODE_NORMAL);
+      ShowInt(40, 0, (int32_t)d1);
+      OLED_ShowString(112,  0, "cm", 16, OLED_MODE_NORMAL);
+
+      OLED_ShowString(0,   16, "D2:", 16, OLED_MODE_NORMAL);
+      ShowInt(40, 16, (int32_t)d2);
+      OLED_ShowString(112, 16, "cm", 16, OLED_MODE_NORMAL);
+
+      OLED_ShowString(0,   32, "NEAR:", 16, OLED_MODE_NORMAL);
+      OLED_ShowString(48,  32, Ultrasonic_IsNearAny() ? "YES" : "no ",
+                      16, OLED_MODE_NORMAL);
+
+      OLED_ShowString(0,   48, "RX:", 16, OLED_MODE_NORMAL);
+      if (has_rx)
       {
-          memset(OLED_GRAM, 0, sizeof(OLED_GRAM));
-
-          OLED_ShowString(0,  0, "RX:0x", 16, OLED_MODE_NORMAL);
-          OLED_ShowHexNum(40, 0, cmd, 2, 16, OLED_MODE_NORMAL);
-
-          OLED_ShowString(0, 16, "OK:",  16, OLED_MODE_NORMAL);
-          ShowInt(32, 16, (int32_t)UartRx_OkCount());
-
-          OLED_ShowString(0, 32, "ERR:", 16, OLED_MODE_NORMAL);
-          ShowInt(32, 32, (int32_t)UartRx_ErrCount());
-
-          OLED_ShowString(0, 48, "AA AA DD CK FF", 8, OLED_MODE_NORMAL);
-          OLED_Refresh();
+          OLED_ShowHexNum(32, 48, cmd, 2, 16, OLED_MODE_NORMAL);
       }
+      else
+      {
+          OLED_ShowString(32, 48, "--", 16, OLED_MODE_NORMAL);
+      }
+
+      OLED_Refresh();
     /* USER CODE END WHILE */
 
     /* USER CODE BEGIN 3 */
