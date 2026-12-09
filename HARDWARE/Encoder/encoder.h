@@ -42,7 +42,7 @@
 #define ENCODER_GEAR_RATIO      20      /* 减速比；直连电机写 1 */
 #define ENCODER_SAMPLE_MS       10      /* 速度采样周期(ms) */
 
-#define WHEEL_DIAMETER_MM   65.0f      /* 车轮直径，按实物改 */
+#define WHEEL_DIAMETER_MM   49.0f      /* 车轮直径，按实物改 */
 #define PI_F                3.1415926f  /* 圆周率 */
 
 /* TIM3 是四倍频计数：A/B 两相各算上下沿，所以线数要 ×4 */
