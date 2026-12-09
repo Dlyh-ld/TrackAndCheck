@@ -23,7 +23,7 @@
 /* USER CODE BEGIN Includes */
 #include "oled.h"
 #include "Motor.h"
-#include "Encoder.h"
+#include "encoder.h"
 #include "receive.h"
 #include "ultrasonic.h"
 #include <string.h>

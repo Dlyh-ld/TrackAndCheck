@@ -340,7 +340,7 @@
               <MiscControls></MiscControls>
               <Define>USE_HAL_DRIVER,STM32F103xB</Define>
               <Undefine></Undefine>
-              <IncludePath>../Core/Inc;../HARDWARE/OLED;../HARDWARE/Motor;../HARDWARE/Encoder;../HARDWARE/Ultrasonic;..\HARDWARE;../Drivers/STM32F1xx_HAL_Driver/Inc;../Drivers/STM32F1xx_HAL_Driver/Inc/Legacy;../Drivers/CMSIS/Device/ST/STM32F1xx/Include;../Drivers/CMSIS/Include;..\MDK-ARM</IncludePath>
+              <IncludePath>../Core/Inc;../HARDWARE/OLED;../HARDWARE/Motor;../HARDWARE/Encoder;../HARDWARE/Ultrasonic;../HARDWARE/UART;..\HARDWARE;../Drivers/STM32F1xx_HAL_Driver/Inc;../Drivers/STM32F1xx_HAL_Driver/Inc/Legacy;../Drivers/CMSIS/Device/ST/STM32F1xx/Include;../Drivers/CMSIS/Include;..\MDK-ARM</IncludePath>
             </VariousControls>
           </Cads>
           <Aads>
@@ -532,12 +532,12 @@
             <File>
               <FileName>receive.c</FileName>
               <FileType>1</FileType>
-              <FilePath>.\receive.c</FilePath>
+              <FilePath>../HARDWARE/UART/receive.c</FilePath>
             </File>
             <File>
               <FileName>receive.h</FileName>
               <FileType>5</FileType>
-              <FilePath>.\receive.h</FilePath>
+              <FilePath>../HARDWARE/UART/receive.h</FilePath>
             </File>
             <File>
               <FileName>ultrasonic.c</FileName>
