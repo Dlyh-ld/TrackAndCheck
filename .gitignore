@@ -17,3 +17,5 @@ MDK-ARM/*.htm
 MDK-ARM/*.lnp
 MDK-ARM/*.dep
 MDK-ARM/*.sct
+MDK-ARM/*.lst
+MDK-ARM/*.log

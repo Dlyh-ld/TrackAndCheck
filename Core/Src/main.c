@@ -24,6 +24,7 @@
 #include "oled.h"
 #include "Motor.h"
 #include "Encoder.h"
+#include "receive.h"
 #include <string.h>
 /* USER CODE END Includes */
 
@@ -115,43 +116,37 @@ int main(void)
   OLED_Init();
   Motor_Init();
   Encoder_Init();
+  UartRx_Init();          /* 挂上串口接收中断 */
   /* USER CODE END 2 */
 
   /* Infinite loop */
   /* USER CODE BEGIN WHILE */
-   const char *tag[4] = { "2s", "4s", "6s", "7s" };
-  uint16_t    ms[4]  = { 2000, 4000, 6000, 7000 };
-  int32_t     base   = Encoder_GetTotal();      /* 起点计数 */
-  uint32_t    t0     = HAL_GetTick();
-  uint8_t     n;
-
-  Motor_Forward();
-  __HAL_TIM_SET_COMPARE(&htim2, TIM_CHANNEL_1, 400);   /* 40% 占空比前进 */
+  uint8_t cmd;
 
   memset(OLED_GRAM, 0, sizeof(OLED_GRAM));
+  OLED_ShowString(0,  0, "RX:0x--",         16, OLED_MODE_NORMAL);
+  OLED_ShowString(0, 16, "OK:",             16, OLED_MODE_NORMAL);
+  OLED_ShowString(0, 32, "ERR:",            16, OLED_MODE_NORMAL);
+  OLED_ShowString(0, 48, "AA AA DD CK FF",   8, OLED_MODE_NORMAL);
   OLED_Refresh();
 
   while (1)
   {
-      Encoder_Update();
-
-      if ((n < 4U) && (HAL_GetTick() - t0 >= ms[n]))
+      if (UartRx_Poll(&cmd))                 /* 收到一帧合法数据才刷新 */
       {
-          int32_t mm = (int32_t)((float)(Encoder_GetTotal() - base) * PI_F
-                                 * WHEEL_DIAMETER_MM / ENCODER_COUNTS_PER_REV);
-          uint8_t y  = (uint8_t)(n * 16U);
+          memset(OLED_GRAM, 0, sizeof(OLED_GRAM));
 
-          if (n == 3U)                                 /* 第 7 秒：停车 */
-          {
-              __HAL_TIM_SET_COMPARE(&htim2, TIM_CHANNEL_1, 0);
-              Motor_Stay();
-          }
+          OLED_ShowString(0,  0, "RX:0x", 16, OLED_MODE_NORMAL);
+          OLED_ShowHexNum(40, 0, cmd, 2, 16, OLED_MODE_NORMAL);
 
-          OLED_ShowString(0, y, tag[n], 16, OLED_MODE_NORMAL);
-          ShowInt(24, y, mm);
-          OLED_ShowString(96, y, "mm", 16, OLED_MODE_NORMAL);
+          OLED_ShowString(0, 16, "OK:",  16, OLED_MODE_NORMAL);
+          ShowInt(32, 16, (int32_t)UartRx_OkCount());
+
+          OLED_ShowString(0, 32, "ERR:", 16, OLED_MODE_NORMAL);
+          ShowInt(32, 32, (int32_t)UartRx_ErrCount());
+
+          OLED_ShowString(0, 48, "AA AA DD CK FF", 8, OLED_MODE_NORMAL);
           OLED_Refresh();
-          n++;
       }
     /* USER CODE END WHILE */
 
