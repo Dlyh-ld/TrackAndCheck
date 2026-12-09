@@ -123,31 +123,40 @@ int main(void)
 
   /* Infinite loop */
   /* USER CODE BEGIN WHILE */
-  uint16_t d1, d2;
-  uint8_t  cmd;
-  uint8_t  has_rx = 0;
+  uint16_t d1, d2;            /* 两路超声波距离，单位 cm */
+  uint8_t  cmd;               /* 串口收到的数据位 */
+  uint8_t  has_rx = 0;        /* 是否收到过有效帧，用来决定 RX 行显示数字还是 "--" */
 
+  /*
+   * 一轮循环：串口轮询(不阻塞) → 测距 1 → 测距 2 → 刷屏
+   * 两路超声波是顺序测量的，每路最长等 30ms，
+   * 所以一轮大约 60~100ms，屏幕约 10 帧/秒。
+   */
   while (1)
   {
       if (UartRx_Poll(&cmd)) has_rx = 1;               /* 串口照常接收 */
 
-      if (!Ultrasonic_MeasureCm(0, 30, &d1)) d1 = 0;   /* 超时显示 0 */
-      if (!Ultrasonic_MeasureCm(1, 30, &d2)) d2 = 0;
+      if (!Ultrasonic_MeasureCm(0, 30, &d1)) d1 = 0;   /* 1 号：PB3/PB6，超时显示 0 */
+      if (!Ultrasonic_MeasureCm(1, 30, &d2)) d2 = 0;   /* 2 号：PB4/PB7，超时显示 0 */
 
-      memset(OLED_GRAM, 0, sizeof(OLED_GRAM));
+      memset(OLED_GRAM, 0, sizeof(OLED_GRAM));         /* 只清显存，不刷新 */
 
+      /* 第 1 行：1 号超声波距离 */
       OLED_ShowString(0,    0, "D1:", 16, OLED_MODE_NORMAL);
       ShowInt(40, 0, (int32_t)d1);
       OLED_ShowString(112,  0, "cm", 16, OLED_MODE_NORMAL);
 
+      /* 第 2 行：2 号超声波距离 */
       OLED_ShowString(0,   16, "D2:", 16, OLED_MODE_NORMAL);
       ShowInt(40, 16, (int32_t)d2);
       OLED_ShowString(112, 16, "cm", 16, OLED_MODE_NORMAL);
 
+      /* 第 3 行：10cm 障碍物标志，任一路太近就显示 YES */
       OLED_ShowString(0,   32, "NEAR:", 16, OLED_MODE_NORMAL);
       OLED_ShowString(48,  32, Ultrasonic_IsNearAny() ? "YES" : "no ",
                       16, OLED_MODE_NORMAL);
 
+      /* 第 4 行：最近一次收到的串口数据位，十六进制显示 */
       OLED_ShowString(0,   48, "RX:", 16, OLED_MODE_NORMAL);
       if (has_rx)
       {
@@ -158,7 +167,7 @@ int main(void)
           OLED_ShowString(32, 48, "--", 16, OLED_MODE_NORMAL);
       }
 
-      OLED_Refresh();
+      OLED_Refresh();                                  /* 整屏刷新，软件 I2C 约 40ms */
     /* USER CODE END WHILE */
 
     /* USER CODE BEGIN 3 */
